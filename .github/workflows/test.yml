@@ -1,0 +1,22 @@
+name: test
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
+      AWS_ENDPOINT_URL: http://localhost:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: docker compose up -d
+      - name: Wait for LocalStack
+        run: timeout 120 sh -c 'until curl -sf http://localhost:4566/_localstack/health; do sleep 2; done'
+      # shortcut: exit code 5 (no tests yet) passes; remove "|| [ $? -eq 5 ]" once Task 2 adds tests
+      - run: uv run pytest -q || [ $? -eq 5 ]

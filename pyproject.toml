@@ -1,0 +1,19 @@
+[project]
+name = "aws-practice"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "boto3>=1.44.21",
+    "pillow>=13.0.0",
+    "pytest>=9.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]  # errors, unused code, import order, likely bugs
