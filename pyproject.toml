@@ -17,3 +17,6 @@ dev = [
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]  # errors, unused code, import order, likely bugs
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]  # without this, local and CI disagree on where `src` imports go

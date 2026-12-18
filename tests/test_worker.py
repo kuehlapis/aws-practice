@@ -6,6 +6,7 @@ import uuid
 import boto3
 import pytest
 from PIL import Image
+
 from src.worker import ProcessingError, handler
 
 BUCKET = "files"
