@@ -1,0 +1,1 @@
+{"httpMethod": "POST", "path": "/files", "headers": {"x-user-id": "alice"}}
