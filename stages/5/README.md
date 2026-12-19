@@ -1,8 +1,9 @@
 # Stage 5: Terraform, logs, CI
 
 ## What was built
-- `infra/main.tf`: all 25 resources (bucket and notification, table, queues, topic, both roles and their policies,
-  log groups, both Lambdas, event source mapping, API Gateway). `infra/build.sh` builds the worker package.
+- `infra/*.tf`: all 25 resources, one file per concern: `storage.tf` (bucket, table), `messaging.tf` (queues,
+  notification, topic), `iam.tf` (roles, policies), `logs.tf`, `lambda.tf` (functions, queue trigger), `api.tf`
+  (API Gateway), plus `versions.tf`, `provider.tf`, `outputs.tf`. `infra/build.sh` builds the worker package.
 - Rebuild from empty: `docker compose down && docker compose up -d`, `sh infra/build.sh`,
   then `terraform -chdir=infra init` and `apply`. A second `plan` shows no changes.
 - The worker logs one JSON line per outcome with `user_id` and `file_id`; log groups keep 14 days.
