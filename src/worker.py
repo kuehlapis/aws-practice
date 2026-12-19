@@ -1,5 +1,6 @@
 import io
 import json
+import logging
 import os
 from urllib.parse import unquote_plus
 
@@ -12,6 +13,9 @@ TOPIC_ARN = os.environ.get("TOPIC_ARN", "arn:aws:sns:us-east-1:000000000000:file
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PIXELS = 25_000_000  # rejects decompression bombs before decoding
 THUMB_SIZE = (128, 128)
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)  # Lambda's default level hides info lines
 
 table = boto3.resource("dynamodb").Table("files")
 s3 = boto3.client("s3")
@@ -46,10 +50,12 @@ def _process(key: str) -> None:
         thumb = _make_thumbnail(key)
     except (OSError, ValueError, Image.DecompressionBombError) as exc:
         _set_status(item_key, "failed")
+        logger.warning(json.dumps({"event": "failed", **item_key, "reason": str(exc)}))
         raise ProcessingError(f"{key}: {exc}") from exc
 
     s3.put_object(Bucket=BUCKET, Key=f"thumbs/{user_id}/{file_id}.png", Body=thumb)
     if _set_status(item_key, "done"):
+        logger.info(json.dumps({"event": "done", **item_key}))
         sns.publish(
             TopicArn=TOPIC_ARN,
             Message=json.dumps({**item_key, "status": "done"}),

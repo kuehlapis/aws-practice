@@ -18,10 +18,13 @@ jobs:
       - run: docker compose up -d
       - name: Wait for LocalStack
         run: timeout 120 sh -c 'until curl -sf http://localhost:4566/_localstack/health; do sleep 2; done'
-      - name: Create the AWS resources the tests expect
-        shell: pwsh
+      - uses: hashicorp/setup-terraform@v3
+      - name: Build the worker package
+        run: sh infra/build.sh
+      - name: Create everything with Terraform
         run: |
-          ./stages/1/setup.ps1
-          ./stages/2/setup.ps1
-          aws sns create-topic --name file-done
+          terraform -chdir=infra init -input=false
+          terraform -chdir=infra apply -auto-approve -input=false
+      - name: A second plan must show no changes
+        run: terraform -chdir=infra plan -input=false -detailed-exitcode
       - run: uv run pytest -q
